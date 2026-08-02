@@ -1,0 +1,58 @@
+schema: spec-driven
+
+context: |
+  Breakdex KMP — the Kotlin Multiplatform edition of Breakdex, a video-first
+  practice system for breakers (capture → organize → drill with FSRS → read back
+  progress). One shared core, three thin shells (Android, iOS, Web), one common
+  backend shared with the shipping Flutter app.
+
+  SOURCE OF TRUTH: read DOCS/BREAKDEX.mdx before authoring any artifact — thesis,
+  atom model (move → combo → set, locked), inherited canon, architecture, roadmap
+  (M1–M6), falsifiers, open gates. DOCS/DECISIONS.md tracks decision status; only
+  the user promotes a decision to agreed. The Flutter ancestor at
+  /Users/s3nik/Desktop/breakdex-flutter is the read-only parity baseline.
+
+  Prime constraint — the Co-existence Law: the backend (Appwrite, the SAME live
+  deployment the Flutter app uses) must never know which client wrote a record.
+  Every client speaks the pinned protocol in openspec/changes/contract/ — same
+  envelope {id, userId, updatedAt, clientOpId, payload}, same payload schemas,
+  same idempotency, same LWW semantics. reviewEvents are append-only from every
+  client; fsrsCards are server-derived and never pushed. Video bytes never flow
+  through the sync contract — pointers + content hash only.
+
+  Tech stack (see DECISIONS.md for status):
+  - Shared core: Kotlin Multiplatform commonMain — domain ADTs (sealed types,
+    illegal states unrepresentable), SQLDelight store, Ktor sync engine, FSRS,
+    Machine<S,E>-style state machines. D1 agreed 2026-07-28.
+  - Shells: Compose Multiplatform (D2/D6 proposed) — a shell owns navigation
+    chrome, platform seams (media, sensors, secure storage, share,
+    notifications), and DI wiring. Nothing else. If a shell file knows what a
+    "move" is beyond a seam, it is misplaced.
+  - FSRS parity is proven by golden vectors exported from the ancestor's
+    fsrs 2.0.1, never assumed (D5).
+
+  Roles:
+  - Teacher sessions author specs/proposals only — zero implementation code.
+  - Student sessions implement exactly one approved change; ambiguity goes to
+    the change's NOTES.md, never improvised around.
+  - Milestones are burst-sized and gate-verified: [x] means verified-and-wired;
+    gates print what they did not prove (NOT PROVEN: lines).
+
+rules:
+  proposal:
+    - Include a "Non-goals" section
+    - One subsystem per change — decompose rather than bundle
+    - State which decisions (DOCS/DECISIONS.md) the change depends on; a change
+      may not proceed to implementation while a dependency is contested
+  specs:
+    - Define public interfaces as closed algebraic types (sealed classes/
+      interfaces, value classes over primitives, null-safety over sentinels) so
+      illegal implementations are unrepresentable
+    - Every requirement testable; no TBDs; behavior parity against the Flutter
+      ancestor gates where applicable
+    - Any change touching the sync payload shape or serialization requires
+      canonical byte-stable form, round-trip tests, and a contract fixture —
+      the protocol is the multi-client contract
+  tasks:
+    - Small, independently verifiable steps sized to one burst
+    - Never commit or stage — the user reviews and commits manually

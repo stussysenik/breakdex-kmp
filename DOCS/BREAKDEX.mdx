@@ -1,0 +1,127 @@
+# Breakdex — Source of Truth (KMP edition)
+
+Read this first, every session. Other DOCS files are ledger/evidence.
+Ancestor: `/Users/s3nik/Desktop/breakdex-flutter` (Flutter, v1.4.0+6, shipping).
+
+## 1. Thesis
+
+A pocket video database for dance moves — capture, connect, review, and track.
+Breakdex is a video-first practice system for breaking: capture a move or combo
+with source media, organize it in category and graph context, rehearse it with
+FSRS-based scheduling, read back performance through progress and analytics, and
+return to the next training action with minimal friction. Not a notes app, not a
+flashcard app, not a media browser — **a unified practice loop**.
+
+The primary user is an active breaker training under fatigue and time pressure:
+after practice, between rounds, while planning the next sprint, while revisiting
+older material that risks decay. They need fast capture, honest state, reliable
+media, and clear next actions.
+
+## 2. The Atom Model (locked 2026-07-08, inherited)
+
+**move → combo → set.** Beats/counts are pre-planned metadata on the atoms. The
+moat is this opinionated composition: combo = move-after-move; the beat grid rides
+`count`. Every feature composes from these atoms. Sets may contain moves, combos,
+and other sets. Lab is a UI surface name, not an atom.
+
+## 3. The Wound (why this repo exists)
+
+The Flutter app proved the product but pays three taxes the KMP edition removes:
+
+1. **One runtime for three surfaces.** Flutter Web carries the whole engine to the
+   browser and the iOS feel is emulated. KMP inverts the bet: the *logic* is shared
+   (domain, store, sync, FSRS, machines in `commonMain`); the *shells* are thin and
+   honest per platform.
+2. **Client logic that drifted into one codebase.** The Flutter repo already states
+   the law — "the web app is not a sidecar demo; it is another client of the same
+   product system" — but only the Appwrite contract enforces it. This repo pins that
+   contract as a versioned, client-neutral protocol (`contract` change) so Flutter,
+   KMP, and any future client co-exist against one backend.
+3. **Frontends as app shells.** UI = f(state) over a shared kernel. A shell owns
+   navigation chrome, platform media seams, and nothing else.
+
+## 4. Inherited Canon (decided in the ancestor, carried forward)
+
+- **Backend: Appwrite** (Frankfurt Cloud, project `Breakdex`, TablesDB `breakdex`)
+  — the *same live deployment* the Flutter app uses. Generic sync envelope
+  `{id, userId, updatedAt, clientOpId, payload}`, row-level per-user security.
+- **Sync: record-level LWW + tombstones + dirty-guard. No CRDTs** (single-user
+  private spaces). Offline-first; local store is canonical on-device.
+- **Review truth: append-only `reviewEvents`; `fsrsCards` derived server-side**
+  (`reviews-append` function reduces the event log). Clients never push cards.
+- **No E2EE** — server reads plaintext (server-derived FSRS, web rendering).
+- **Media: originals are never touched; bytes never transcode; name preserved.**
+  Content-addressed identity (SHA-256), DB defines where every file should be,
+  two verified copies before local bytes are freed, orphans quarantined not
+  deleted. Video bytes never flow through the sync contract — pointers + hash.
+- **Auth: Appwrite Account + Google OAuth, never a login wall.** Local-only users
+  keep working untouched; sync is additive and opt-in.
+- **Monetization: invite codes → tier + cohort; one-time offerings** $4.20 / $6.99
+  / $9.99 via Lemon Squeezy; `EntitlementGate` is pure and fail-open; revocation is
+  lockout, not loss.
+- **State law:** explicit machines, impossible states unrepresentable, effects
+  behind adapters; ghost placeholders over fake successes; the action log is
+  explanatory, never authoritative.
+
+## 5. Architecture — one backend, many shells
+
+```
+            Appwrite (breakdex) — sync.v1 protocol, functions, RLS
+                 ▲                    ▲                    ▲
+        Flutter app (ships today)   KMP clients (this repo)   future clients
+                                      │
+                          shared KMP core (commonMain)
+                 domain · store (SQLDelight) · sync engine · FSRS · machines
+                 ▲                    ▲                    ▲
+           androidApp           iosApp              webApp
+           (Compose)      (SwiftUI, via          (Compose MP / Wasm*)
+                        XCFramework + SKIE)
+```
+\* web shell technology per D6 in `DOCS/DECISIONS.md` — still user-gated. iOS is
+settled: **D2 = SwiftUI over the shared core** (agreed 2026-07-28). `shared`
+therefore has a fourth consumer surface — a Swift-facing export where
+`StateFlow<S>` reads as `AsyncSequence` and sealed `Failure` reads as an
+exhaustive Swift enum (D10). That export is a `kernel` deliverable, not an M6
+afterthought.
+
+Module law: `shared/` holds every product truth; a shell may hold only chrome,
+platform seams (media, sensors, secure storage, share), and DI wiring.
+
+## 6. Roadmap (waves; each ≤ a few burst-days, gate-verified)
+
+- **M1 `contract` + `kernel`** — pin the client-neutral protocol from the live
+  Appwrite deployment; stand up the shared module skeleton, machine runtime,
+  failure algebra, clock, seams. Gate: golden protocol fixtures round-trip.
+- **M2 `store` + `sync`** — SQLDelight schema (full domain), LWW/tombstone
+  semantics, sync engine push/pull/subscribe with dirty-guard. Gate: two-client
+  convergence harness (KMP↔fixture-Flutter records) green.
+- **M3 `library` + `capture` + `media`** — arsenal browse, add flows, playback,
+  content-addressed durability. Gate: import→rename→heal→delete lifecycle test.
+- **M4 `drill`** — FSRS parity (golden vectors vs ancestor `fsrs 2.0.1`), review
+  loop, decks, scheduling controls, party, battle. Gate: parity vectors byte-equal.
+- **M5 `progress` + `graph`** — stats, achievements, aura, discovery graph,
+  combination discovery. Gate: projection determinism tests.
+- **M6 `shell`** — the three shells, navigation, degradation policy, auth entry,
+  entitlement gate, distribution. Gate: same fixture library renders on all three.
+
+## 7. Falsifiers (what kills it)
+
+1. FSRS parity cannot be achieved against the ancestor's committed schedules →
+   the shared-core bet loses its migration story; stop and redesign migration.
+2. Two clients (Flutter + KMP) writing the same account corrupt or clobber state
+   under LWW → the co-existence law is broken; protocol work halts everything.
+3. ~~Compose on iOS cannot hit native-feel media playback/scrubbing~~ — **retired
+   2026-07-28 by D2**: the iOS shell is SwiftUI, so playback/scrubbing is AVKit,
+   native by construction. Replaced by: *the Swift-export seam (SKIE) makes the
+   shared API surface awkward enough in Swift that shell authors start
+   reimplementing domain logic in Swift* → the shared-core bet erodes from the
+   iOS side. Watch for domain vocabulary appearing in `iosApp/`.
+4. Kotlin/Wasm + SQLDelight cannot give a working offline web store → web ships
+   read-first (mirror mode) instead; do not fake offline.
+
+## 8. Open Gates (user decisions pending)
+
+- ~~D2 iOS shell~~ — closed 2026-07-28: SwiftUI over shared core.
+- D6 Web target: Compose/Wasm vs thin TS shell over `shared` compiled to JS/Wasm.
+- D7 Whether KMP replaces Flutter eventually or co-exists indefinitely (shapes
+  how much UI-surface parity M3–M5 must reach before TestFlight).
