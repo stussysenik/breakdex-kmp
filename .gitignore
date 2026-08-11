@@ -8,3 +8,7 @@ local.properties
 xcuserdata/
 .DS_Store
 .env.local
+
+# semantic-release / commitlint / husky
+node_modules/
+package-lock.json

@@ -31,6 +31,27 @@ context: |
   - FSRS parity is proven by golden vectors exported from the ancestor's
     fsrs 2.0.1, never assumed (D5).
 
+  Factory mechanism (the substrate that makes sessions resumable across
+  auto-compact at ~150k — read DOCS/FACTORY.md before authoring):
+  - The loop: read tasks/status.json → run status.sh → pick ONE unit from
+    status.json.next → implement → run the task's own gate → record (tick
+    tasks.md box in the same commit, append session.log + tasks/SESSION.json,
+    update status.json) → stop. Never start the next unit.
+  - Four roles, never mixed: Teacher (ONE spec, zero code), Student (one
+    approved change), Scholar (DOCS/READINGS.md), User (promotes decisions
+    to agreed; judges the face).
+  - The trace: line of code → tasks.md task → spec requirement → proposal →
+    DECISIONS.md → READINGS.md → source. Every commit message carries enough
+    of this chain to reconstruct intent (see memory/commit-convention.md).
+  - Dual-log: tasks/SESSION.json (machine) + tasks/session.log (numerical).
+  - Gates: verify.sh runs the cumulative suite; each subsystem adds verify_*.sh.
+    Gates print what they did NOT prove (NOT PROVEN: lines).
+  - Long-horizon: long-horizon.sh / night.sh run fresh-context units; the
+    settle-probe gate (tasks/night/settle-probe.sh) refuses to write on a live
+    tree. Loss function L = (tokens × attempts) / units_landed_green.
+  - Semantic release: conventional-commit prefixes + 3-5x-long messages;
+    .releaserc.json + commitlint + husky enforce at commit-msg.
+
   Roles:
   - Teacher sessions author specs/proposals only — zero implementation code.
   - Student sessions implement exactly one approved change; ambiguity goes to

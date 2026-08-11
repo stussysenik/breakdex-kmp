@@ -1,0 +1,148 @@
+-- Atom model: move -> combo -> set.
+--
+-- Timestamps are epoch-milliseconds (Long), NOT the ancestor's epoch-seconds.
+-- Rationale (store NOTES.md N1): sync.v1's wire format is ms-epoch integer, so
+-- storing ms natively lets the sync codec read/write with zero conversion loss
+-- at the boundary. This is the KMP store's own on-disk convention; it maps
+-- losslessly to the wire, which is the only cross-client requirement.
+
+CREATE TABLE moves (
+  id            TEXT    NOT NULL PRIMARY KEY,
+  name          TEXT    NOT NULL,
+  learning_state TEXT   NOT NULL DEFAULT 'NEW',
+  category      TEXT    NOT NULL DEFAULT 'default',
+  video_path    TEXT,
+  original_video_name TEXT,
+  managed_album_asset_id TEXT,
+  managed_album_filename TEXT,
+  managed_album_name TEXT,
+  archived_at   INTEGER,
+  archive_reason TEXT,
+  notes         TEXT,
+  image_paths   TEXT,
+  content_hash  TEXT,
+  count         INTEGER NOT NULL DEFAULT 4,
+  video_file_size INTEGER,
+  video_creation_date INTEGER,
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER,
+  deleted_at    INTEGER
+);
+
+CREATE TABLE combos (
+  id            TEXT    NOT NULL PRIMARY KEY,
+  name          TEXT    NOT NULL,
+  notes         TEXT,
+  active_video_path TEXT,
+  content_hash  TEXT,
+  status        TEXT    NOT NULL DEFAULT 'idea',
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER,
+  deleted_at    INTEGER
+);
+
+CREATE TABLE combo_moves (
+  id            TEXT    NOT NULL PRIMARY KEY,
+  sequence_index INTEGER NOT NULL,
+  combo_id      TEXT    NOT NULL REFERENCES combos(id) ON DELETE CASCADE,
+  move_id       TEXT    NOT NULL REFERENCES moves(id) ON DELETE CASCADE,
+  count         INTEGER NOT NULL DEFAULT 1,
+  updated_at    INTEGER,
+  deleted_at    INTEGER
+);
+
+CREATE TABLE sets (
+  id            TEXT    NOT NULL PRIMARY KEY,
+  name          TEXT    NOT NULL,
+  description   TEXT,
+  learning_state INTEGER NOT NULL DEFAULT 0,
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER NOT NULL
+);
+
+CREATE TABLE set_items (
+  id            TEXT    NOT NULL PRIMARY KEY,
+  set_id        TEXT    NOT NULL REFERENCES sets(id) ON DELETE CASCADE,
+  item_type     TEXT    NOT NULL, -- 'move' | 'combo' | 'set'
+  item_id       TEXT    NOT NULL,
+  position      INTEGER NOT NULL
+);
+
+-- Queries ────────────────────────────────────────────────────────────────────
+
+insertMove:
+INSERT INTO moves (id, name, learning_state, category, video_path,
+  original_video_name, managed_album_asset_id, managed_album_filename,
+  managed_album_name, archived_at, archive_reason, notes, image_paths,
+  content_hash, count, video_file_size, video_creation_date, created_at,
+  updated_at, deleted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Compare-then-write (NOTES.md N2): the sqlite_3.18 dialect has no
+-- ON CONFLICT DO UPDATE, so upsert semantics live in the domain layer
+-- (BreakdexStore.upsertMove), not here. updateMove replaces every non-PK
+-- column for an existing row; moveExists is the existence probe that decides
+-- which path to take. Both ignore deleted_at — a soft-deleted row is still
+-- "existing" and is resurrected/overwritten rather than duplicated.
+updateMove:
+UPDATE moves SET
+  name = ?,
+  learning_state = ?,
+  category = ?,
+  video_path = ?,
+  original_video_name = ?,
+  managed_album_asset_id = ?,
+  managed_album_filename = ?,
+  managed_album_name = ?,
+  archived_at = ?,
+  archive_reason = ?,
+  notes = ?,
+  image_paths = ?,
+  content_hash = ?,
+  count = ?,
+  video_file_size = ?,
+  video_creation_date = ?,
+  created_at = ?,
+  updated_at = ?,
+  deleted_at = ?
+WHERE id = ?;
+
+moveExists:
+SELECT COUNT(*) FROM moves WHERE id = ?;
+
+insertCombo:
+INSERT INTO combos (id, name, notes, active_video_path, content_hash, status,
+  created_at, updated_at, deleted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+insertComboMove:
+INSERT INTO combo_moves (id, sequence_index, combo_id, move_id, count,
+  updated_at, deleted_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectAllMoves:
+SELECT * FROM moves WHERE deleted_at IS NULL ORDER BY created_at DESC;
+
+selectMove:
+SELECT * FROM moves WHERE id = ? AND deleted_at IS NULL;
+
+selectAllCombos:
+SELECT * FROM combos WHERE deleted_at IS NULL ORDER BY created_at DESC;
+
+selectCombo:
+SELECT * FROM combos WHERE id = ? AND deleted_at IS NULL;
+
+selectComboMoves:
+SELECT * FROM combo_moves WHERE combo_id = ? AND deleted_at IS NULL
+  ORDER BY sequence_index ASC;
+
+insertSet:
+INSERT INTO sets (id, name, description, learning_state, created_at,
+  updated_at) VALUES (?, ?, ?, ?, ?, ?);
+
+insertSetItem:
+INSERT INTO set_items (id, set_id, item_type, item_id, position)
+VALUES (?, ?, ?, ?, ?);
+
+selectSetItems:
+SELECT * FROM set_items WHERE set_id = ? ORDER BY position ASC;

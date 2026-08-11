@@ -1,0 +1,27 @@
+{
+  "name": "breakdex-kmp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Breakdex KMP — Kotlin Multiplatform edition of the Breakdex video-first practice system for breakers.",
+  "scripts": {
+    "prepare": "husky",
+    "verify": "./verify.sh",
+    "status": "./status.sh"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.0.0",
+    "@commitlint/config-conventional": "^19.0.0",
+    "husky": "^9.0.0",
+    "semantic-release": "^24.0.0"
+  },
+  "release": {
+    "branches": ["main"],
+    "plugins": [
+      "@semantic-release/commit-analyzer",
+      "@semantic-release/release-notes-generator",
+      "@semantic-release/changelog",
+      "@semantic-release/git",
+      "@semantic-release/github"
+    ]
+  }
+}

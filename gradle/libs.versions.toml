@@ -14,9 +14,12 @@ serialization = "1.9.0"
 datetime = "0.7.1"
 ktor = "3.2.3"
 sqldelight = "2.1.0"
+skie = "0.10.14"
+browser = "0.3"
 
 android-compileSdk = "36"
 android-minSdk = "26"
+androidx-test = "1.6.1"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -36,9 +39,23 @@ sqldelight-coroutines = { module = "app.cash.sqldelight:coroutines-extensions", 
 sqldelight-driver-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-driver-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
 sqldelight-driver-web = { module = "app.cash.sqldelight:web-worker-driver", version.ref = "sqldelight" }
+# The base web-worker-driver artifact ships NO wasm/js classes (its wasmJs/js
+# variants are empty); the real wasm driver is this dedicated artifact, whose
+# package is app.cash.sqldelight.driver.worker and whose constructor needs an
+# org.w3c.dom.Worker. That Worker type is NOT in the wasmJs stdlib (it IS in
+# Kotlin/JS), so kotlinx-browser-wasm-js supplies it. See Store 3.1 debugging.
+sqldelight-driver-web-wasm = { module = "app.cash.sqldelight:web-worker-driver-wasm-js", version.ref = "sqldelight" }
+# Pure-JVM SQLite driver (org.xerial:sqlite-jdbc) for headless android UNIT tests.
+# The android-driver needs a real Context/instrumentation, which the JVM unit-test
+# target lacks — so the androidUnitTest driver uses JdbcSqliteDriver instead, which
+# runs fully headless. See the androidUnitTest TestDriver for the in-memory wiring.
+sqldelight-driver-jdbc = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+kotlinx-browser-wasm-js = { module = "org.jetbrains.kotlinx:kotlinx-browser-wasm-js", version.ref = "browser" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+skie = { id = "co.touchlab.skie", version.ref = "skie" }

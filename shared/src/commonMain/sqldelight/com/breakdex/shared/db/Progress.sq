@@ -1,0 +1,117 @@
+-- Progress domain: labs, milestones, achievements, aura links/presets.
+--
+-- A lab is a project or set (lab_type 'project'|'set') tracking work toward
+-- landing moves. Achievements are forward-only tiers (seed -> sprouting ->
+-- growing -> mastered) — never regressing (enforced in the domain layer, 2.1).
+-- Aura links are directed move->move affinities ('natural'|'possible'|
+-- 'stretch'); aura_presets are named, at most one default (is_default = 1).
+
+CREATE TABLE labs (
+  id         TEXT    NOT NULL PRIMARY KEY,
+  name       TEXT    NOT NULL,
+  lab_type   TEXT    NOT NULL DEFAULT 'project',
+  status     TEXT    NOT NULL DEFAULT 'idea',
+  notes      TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE lab_moves (
+  lab_id         TEXT    NOT NULL REFERENCES labs(id) ON DELETE CASCADE,
+  move_id        TEXT    NOT NULL REFERENCES moves(id) ON DELETE CASCADE,
+  sequence_index INTEGER NOT NULL,
+  added_at       INTEGER NOT NULL,
+  PRIMARY KEY (lab_id, move_id)
+);
+
+CREATE TABLE lab_entries (
+  id         TEXT    NOT NULL PRIMARY KEY,
+  lab_id     TEXT    REFERENCES labs(id) ON DELETE CASCADE,
+  content    TEXT    NOT NULL,
+  video_path TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE milestones (
+  id           TEXT    NOT NULL PRIMARY KEY,
+  lab_id       TEXT    NOT NULL REFERENCES labs(id) ON DELETE CASCADE,
+  title        TEXT    NOT NULL,
+  notes        TEXT,
+  completed_at INTEGER,
+  created_at   INTEGER NOT NULL
+);
+
+CREATE TABLE achievements (
+  id           TEXT    NOT NULL PRIMARY KEY,
+  move_id      TEXT    NOT NULL REFERENCES moves(id) ON DELETE CASCADE,
+  tier         TEXT    NOT NULL,
+  unlocked_at  INTEGER NOT NULL,
+  created_at   INTEGER NOT NULL
+);
+
+CREATE TABLE aura_links (
+  from_move_id TEXT    NOT NULL REFERENCES moves(id) ON DELETE CASCADE,
+  to_move_id   TEXT    NOT NULL REFERENCES moves(id) ON DELETE CASCADE,
+  affinity     TEXT    NOT NULL,
+  notes        TEXT,
+  created_at   INTEGER NOT NULL,
+  PRIMARY KEY (from_move_id, to_move_id)
+);
+
+CREATE TABLE aura_presets (
+  id         TEXT    NOT NULL PRIMARY KEY,
+  name       TEXT    NOT NULL,
+  is_default INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
+-- Queries ────────────────────────────────────────────────────────────────────
+
+insertLab:
+INSERT INTO labs (id, name, lab_type, status, notes, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectLabs:
+SELECT * FROM labs ORDER BY created_at DESC;
+
+insertLabMove:
+INSERT INTO lab_moves (lab_id, move_id, sequence_index, added_at)
+VALUES (?, ?, ?, ?);
+
+selectLabMoves:
+SELECT * FROM lab_moves WHERE lab_id = ? ORDER BY sequence_index ASC;
+
+insertLabEntry:
+INSERT INTO lab_entries (id, lab_id, content, video_path, created_at)
+VALUES (?, ?, ?, ?, ?);
+
+selectLabEntries:
+SELECT * FROM lab_entries WHERE lab_id = ? ORDER BY created_at ASC;
+
+insertMilestone:
+INSERT INTO milestones (id, lab_id, title, notes, completed_at, created_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectMilestones:
+SELECT * FROM milestones WHERE lab_id = ? ORDER BY completed_at ASC, created_at ASC;
+
+insertAchievement:
+INSERT INTO achievements (id, move_id, tier, unlocked_at, created_at)
+VALUES (?, ?, ?, ?, ?);
+
+selectAchievementsForMove:
+SELECT * FROM achievements WHERE move_id = ? ORDER BY unlocked_at ASC;
+
+insertAuraLink:
+INSERT INTO aura_links (from_move_id, to_move_id, affinity, notes, created_at)
+VALUES (?, ?, ?, ?, ?);
+
+selectAuraLinksFrom:
+SELECT * FROM aura_links WHERE from_move_id = ? ORDER BY created_at ASC;
+
+insertAuraPreset:
+INSERT INTO aura_presets (id, name, is_default, created_at)
+VALUES (?, ?, ?, ?);
+
+selectAuraPresets:
+SELECT * FROM aura_presets ORDER BY created_at ASC;

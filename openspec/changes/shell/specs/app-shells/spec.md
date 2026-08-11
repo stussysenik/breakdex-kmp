@@ -2,11 +2,15 @@
 
 ## ADDED Requirements
 
-### Requirement: Shells are thin
-Each shell (Android, iOS, Web) SHALL contain only: navigation chrome, seam
-actuals, DI wiring, and platform configuration. All screens SHALL render
-machine state from `shared`; the layout gate SHALL fail on any domain import
-beyond seam interfaces.
+### Requirement: Shells are thin — shared logic, native UI
+Each shell SHALL own **only** navigation chrome, seam actuals, DI wiring, and
+platform configuration. **UI is native per platform — never shared:** Android
+= Jetpack Compose, iOS = SwiftUI (XCFramework + SKIE export), Web =
+Compose/Wasm. This is the production KMP idiom (shared business logic, native
+frontends) and is what keeps each shell feeling native instead of
+lowest-common-denominator. All screens SHALL render machine state from
+`shared`; the layout gate SHALL fail on any domain import beyond seam
+interfaces, and SHALL fail if any shell introduces a shared-UI module.
 
 #### Scenario: One core, three shells
 - **WHEN** the fixture library is loaded on all three shells

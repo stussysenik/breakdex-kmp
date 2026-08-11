@@ -1,0 +1,94 @@
+-- Review domain: FSRS cards, the review ledger, decks, battle results.
+--
+-- fsrs_cards has a composite PK (entity_id, entity_type) — polymorphic over
+-- move|combo. Reviews carry an immutable display snapshot (entity_id_snapshot,
+-- entity_type, entity_display_name, entity_category) so historical stats
+-- survive rename/delete of the underlying entity (FKs are on-delete set-null).
+
+CREATE TABLE fsrs_cards (
+  entity_id     TEXT    NOT NULL,
+  entity_type   TEXT    NOT NULL DEFAULT 'move',
+  stability     REAL    NOT NULL DEFAULT 0.0,
+  difficulty    REAL    NOT NULL DEFAULT 0.0,
+  due           INTEGER NOT NULL,
+  last_review   INTEGER,
+  reps          INTEGER NOT NULL DEFAULT 0,
+  lapses        INTEGER NOT NULL DEFAULT 0,
+  fsrs_state    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (entity_id, entity_type)
+);
+
+CREATE TABLE reviews (
+  id                    TEXT    NOT NULL PRIMARY KEY,
+  rating                TEXT    NOT NULL,
+  review_type           TEXT    NOT NULL,
+  reviewed_at           INTEGER NOT NULL,
+  move_id               TEXT    REFERENCES moves(id) ON DELETE SET NULL,
+  combo_id              TEXT    REFERENCES combos(id) ON DELETE SET NULL,
+  entity_id_snapshot    TEXT,
+  entity_type           TEXT,
+  entity_display_name   TEXT,
+  entity_category       TEXT,
+  fsrs_pre_state        INTEGER,
+  fsrs_post_state       INTEGER
+);
+
+CREATE TABLE decks (
+  id              TEXT    NOT NULL PRIMARY KEY,
+  name            TEXT    NOT NULL,
+  deck_type       TEXT    NOT NULL DEFAULT 'smart',
+  filter_criteria TEXT,
+  session_size    INTEGER,
+  created_at      INTEGER NOT NULL,
+  updated_at      INTEGER NOT NULL,
+  deleted_at      INTEGER
+);
+
+CREATE TABLE deck_moves (
+  deck_id     TEXT    NOT NULL REFERENCES decks(id) ON DELETE CASCADE,
+  move_id     TEXT    NOT NULL REFERENCES moves(id) ON DELETE CASCADE,
+  updated_at  INTEGER,
+  deleted_at  INTEGER,
+  PRIMARY KEY (deck_id, move_id)
+);
+
+CREATE TABLE battle_results (
+  id              TEXT    NOT NULL PRIMARY KEY,
+  score           INTEGER NOT NULL,
+  moves_reviewed  INTEGER NOT NULL,
+  good_count      INTEGER NOT NULL,
+  hard_count      INTEGER NOT NULL,
+  again_count     INTEGER NOT NULL,
+  longest_streak  INTEGER NOT NULL,
+  difficulty      TEXT    NOT NULL,
+  played_at       INTEGER NOT NULL
+);
+
+-- Queries ────────────────────────────────────────────────────────────────────
+
+insertFsrsCard:
+INSERT INTO fsrs_cards (entity_id, entity_type, stability, difficulty, due,
+  last_review, reps, lapses, fsrs_state)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectFsrsCard:
+SELECT * FROM fsrs_cards WHERE entity_id = ? AND entity_type = ?;
+
+-- NOTE: no ON CONFLICT DO UPDATE here — the sqlite_3.18 dialect (SQLDelight's
+-- default) does not support upsert syntax (needs SQLite 3.24+). The store spec's
+-- "server-derived card wins over local value" rule is enforced in the domain
+-- layer (store 2.1): it compares the incoming card to the stored one and writes
+-- only when they differ. See store NOTES.md N2.
+
+insertReview:
+INSERT INTO reviews (id, rating, review_type, reviewed_at, move_id, combo_id,
+  entity_id_snapshot, entity_type, entity_display_name, entity_category,
+  fsrs_pre_state, fsrs_post_state)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- Stats survive deletion: snapshot columns are read, never the live entity.
+selectReviewsForEntity:
+SELECT * FROM reviews
+WHERE entity_id_snapshot = ? AND entity_type = ?
+  AND (move_id = ? OR combo_id = ?)
+ORDER BY reviewed_at DESC;

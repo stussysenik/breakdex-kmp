@@ -1,0 +1,182 @@
+{
+  "accessibility" : {
+    "element_count" : 9,
+    "frame_space" : "points",
+    "orientation" : "portrait",
+    "screen_hash" : "c345010bf02dfebe",
+    "tree" : [
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 437
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 874,
+          "width" : 402,
+          "x" : 0,
+          "y" : 0
+        },
+        "label" : "Breakdex",
+        "ref" : "e0",
+        "role" : "Application",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 198
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 52,
+          "width" : 191,
+          "x" : 105,
+          "y" : 171
+        },
+        "label" : "Breakdex",
+        "ref" : "e1",
+        "role" : "StaticText",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 261
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 18,
+          "width" : 163,
+          "x" : 119,
+          "y" : 252
+        },
+        "label" : "KMP core · SwiftUI shell",
+        "ref" : "e2",
+        "role" : "StaticText",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 337
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 76,
+          "width" : 110,
+          "x" : 145,
+          "y" : 298
+        },
+        "label" : "idle",
+        "ref" : "e3",
+        "role" : "StaticText",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 415
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 24,
+          "width" : 153,
+          "x" : 124,
+          "y" : 403
+        },
+        "label" : "Idle — press Start",
+        "ref" : "e4",
+        "role" : "StaticText",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 573
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 48,
+          "width" : 370,
+          "x" : 16,
+          "y" : 548
+        },
+        "label" : "Start",
+        "ref" : "e5",
+        "role" : "Button",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 635
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 48,
+          "width" : 370,
+          "x" : 16,
+          "y" : 611
+        },
+        "label" : "Increment",
+        "ref" : "e6",
+        "role" : "Button",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 698
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 48,
+          "width" : 370,
+          "x" : 16,
+          "y" : 673
+        },
+        "label" : "Finish",
+        "ref" : "e7",
+        "role" : "Button",
+        "visible" : true
+      },
+      {
+        "center" : {
+          "x" : 201,
+          "y" : 760
+        },
+        "enabled" : true,
+        "frame" : {
+          "height" : 48,
+          "width" : 370,
+          "x" : 16,
+          "y" : 735
+        },
+        "label" : "Reset",
+        "ref" : "e8",
+        "role" : "Button",
+        "visible" : true
+      }
+    ],
+    "tree_mode" : "full"
+  },
+  "schema" : "flowdeck.ui",
+  "schemaVersion" : "1.0.0",
+  "screenshot" : {
+    "captured" : false,
+    "height" : 874,
+    "point_height" : 874,
+    "point_width" : 402,
+    "unit" : "points",
+    "width" : 402
+  },
+  "simulator" : {
+    "name" : "Simulator",
+    "runtime" : "iOS",
+    "udid" : "4FC281FA-4E92-46E8-9DCC-E45CBBDE9FCD"
+  },
+  "success" : true,
+  "timestamp" : "2026-08-10T23:20:23Z",
+  "type" : "ui_snapshot"
+}

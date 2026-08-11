@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2026-08-10T00:00:00Z",
+    "intent": "seed machine log — substrate landing",
+    "tool": "write",
+    "rationale": "factories durable append-only machine log; seeded so closeChange-style entries append from here",
+    "result_code": 0
+  }
+]

@@ -19,10 +19,11 @@ and distribution.
 - **Android shell** — Compose; Media3 playback + Transformer trim actuals,
   CameraX capture, shake sensor, share sheet, notification channel, secure
   storage, SQLDelight Android driver.
-- **iOS shell** — Compose Multiplatform (D2); AVFoundation playback/trim
-  actuals, Photos/camera pickers, share sheet, local notifications, Keychain,
-  native driver. Media feel is the D2 falsifier watchpoint — user reviews
-  scrubbing/playback before M6 closes.
+- **iOS shell** — SwiftUI over the shared core (D2); XCFramework + SKIE export
+  (D10) exposes `StateFlow` as `AsyncSequence` and sealed `Failure` as exhaustive
+  Swift enums. AVFoundation playback/trim actuals, Photos/camera pickers, share
+  sheet, local notifications, Keychain, native SQLDelight driver. Media feel is
+  the D2 falsifier watchpoint — user reviews scrubbing/playback before M6 closes.
 - **Web shell** — Compose/Wasm (D6); SQLDelight OPFS-backed driver, httpOnly-
   cookie sessions, drag-drop import, download-based export. Capabilities with
   no web seam (camera trim, shake, notifications v1) degrade **visibly** per

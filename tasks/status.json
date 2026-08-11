@@ -1,0 +1,49 @@
+{
+  "wave": 1,
+  "milestone": "M1",
+  "change": "kernel",
+  "task": "4.1",
+  "gates": {
+    "toolchain_smoke": "passed — ToolchainSmokeTest 1×4 targets, red/green confirmed",
+    "deps_resolve": "passed — coroutines/serialization/datetime/Ktor/SQLDelight resolve, :shared:allTests green",
+    "failure_algebra": "passed — Failure sealed (7 cases) + Outcome<T> helpers, exhaustive-when test 5×4 targets green",
+    "primitives": "passed — AppClock expect/actual + pure-Kotlin SHA-256 (NIST vectors) + UUIDv4 + canonical JSON; 11 tests × 4 targets green",
+    "machine": "passed — Machine<S,E>: pure transition + declared Effect + StateFlow + ignored-event diagnostics; 4 tests × 4 targets green",
+    "seams": "passed — 6 expect/actual seams (FsPaths/MediaStore/ShakeSensor/ShareSheet/SecureStore/Notifier), all actuals Failure.Unsupported; 6 tests × 4 targets green"
+  },
+  "blocked": "kernel 2.3 — needs protocol/fixtures/sync.v1/*.json, which the contract change (1.1 + 2.1) produces. Contract change not yet implemented.",
+  "blocked_reason": "fixtures dir does not exist; depends on contract 1.1 (transcribe codec shapes) + 2.1 (record fixtures from live deployment)",
+  "next": [
+    "kernel 4.2 — Swift export seam: SKIE + XCFramework + Swift smoke target (AsyncSequence + exhaustive Failure switch)",
+    "kernel 2.3 — Contract fixture round-trip suite (byte-stable) — BLOCKED on contract 1.1+2.1",
+    "kernel 4.2 — Swift export seam: SKIE + XCFramework + Swift smoke target (AsyncSequence + exhaustive Failure switch)",
+    "kernel 4.2 — Swift export seam: SKIE + XCFramework + Swift smoke target (AsyncSequence + exhaustive Failure switch)",
+    "kernel 4.3 — verify_kernel.sh layout grep gate (no domain imports in shells, no Compose/system-clock in commonMain)",
+    "contract 1.1 — Transcribe ancestor codec shapes into protocol/sync.v1.md payload schemas",
+    "contract 1.2 — Document envelope, LWW, tombstone, cursor, function contracts",
+    "contract 2.1 — Record push/pull/realtime fixtures per entity type from live deployment",
+    "contract 3.1 — verify_contract.sh (schema-validate all fixtures, closed entity-type set)",
+    "video-editor 1.1 — Composition sealed type + drift-free trim math (applyRawDrag regression proof)",
+    "video-editor 2.1 — Viewport cover-scale + transform clamp + normalized crop rect",
+    "video-editor 3.1 — ExportProgress sealed machine + VideoEditorSeam + fake composer/exporter",
+    "video-editor 4.1 — iOS AVFoundation actual + honest-degradation actual (Failure.Unsupported)",
+    "video-editor 5.1 — verify_video_editor.sh (trim-math + export-machine + seam suites)"
+  ],
+  "parked": {
+    "REVIEW": [],
+    "DECIDE": [
+      "D5 FSRS parity approach (proposed) — gate for M4",
+      "D6 Web target technology (proposed) — gate for webApp",
+      "D7 KMP/Flutter co-existence permanence (proposed)",
+      "D9 Notifications in-scope for v1 (proposed)"
+    ],
+    "SCHOLAR": [],
+    "DEVICE": []
+  },
+  "carry": {
+    "skie_pins_kotlin_to_2.2.x": "SKIE 0.10.14 max shim kgp_2.2.0; toolchain pinned Kotlin 2.2.20. Watch for kgp_2.3+ shim.",
+    "shells_deferred": "androidApp/webApp empty (noise); iosApp is Xcode project created by kernel 4.2."
+  },
+  "notes": "Kernel 4.1 done 2026-08-10: 6 expect/actual seams (FsPaths/MediaStore/ShakeSensor/ShareSheet/SecureStore/Notifier), all actuals Failure.Unsupported, 6×4 targets green. 2.3 fixture round-trip BLOCKED on contract fixtures. Next: 4.2 Swift export seam.",
+  "updated": "2026-08-10"
+}
