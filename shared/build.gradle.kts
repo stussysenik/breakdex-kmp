@@ -129,3 +129,4 @@ android {
 tasks.named<KotlinJsTest>("wasmJsBrowserTest") {
     filter.excludeTestsMatching("*BreakdexStoreFlowTest*")
 }
+

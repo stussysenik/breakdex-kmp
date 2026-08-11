@@ -1,5 +1,10 @@
 package com.breakdex.shared
 
+import com.breakdex.shared.videoeditor.Composition
+import com.breakdex.shared.videoeditor.ExportProgress
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+
 // Android shell is deferred (see tasks.md carry). Every seam degrades to
 // Failure.Unsupported until a real shell provides an implementation. This file
 // holds *only* the seams — no domain vocabulary — per the Build Law.
@@ -47,6 +52,11 @@ actual open class Prefs {
     actual open fun getStringList(key: String): Outcome<List<String>> = unsupported()
     actual open fun putStringList(key: String, value: List<String>): Outcome<Unit> = unsupported()
     actual open fun remove(key: String): Outcome<Unit> = unsupported()
+}
+
+actual open class VideoEditorSeam {
+    actual open fun compose(config: Composition): Outcome<Composition> = unsupported()
+    actual open fun export(composition: Composition): Flow<ExportProgress> = emptyFlow()
 }
 
 private fun <T> unsupported(): Outcome<T> = Outcome.failure(Failure.Unsupported)

@@ -1,5 +1,9 @@
 package com.breakdex.shared
 
+import com.breakdex.shared.videoeditor.Composition
+import com.breakdex.shared.videoeditor.ExportProgress
+import kotlinx.coroutines.flow.Flow
+
 /**
  * The platform seams: the only boundary at which the shared core may ask the
  * outside world for something.
@@ -97,4 +101,28 @@ expect class SecureStore() {
 expect class Notifier() {
     fun notify(title: String, body: String): Outcome<Unit>
     fun cancel(id: String): Outcome<Unit>
+}
+
+/**
+ * Video-editor seam (video-editor spec req 1). The only boundary at which the
+ * shared core composes and exports a clip.
+ *
+ * [compose] builds a [Composition] from [config]; on a real platform this
+ * resolves the source media and validates the edit is renderable, returning a
+ * [Failure] if it is not. [export] renders that composition to a new
+ * content-addressed asset, emitting an honest [ExportProgress] flow. Export is
+ * *additive*: it writes a new asset (new hash) and never modifies the source
+ * bytes — the original hash stays resolvable until normal cleanup retires it.
+ *
+ * The seam consumes the same MediaStore handles the capture/drill flows produce
+ * — no new media pipeline.
+ *
+ * `expect open class` so tests can subclass a fake in commonTest (the only
+ * reason it isn't final). Shells still receive it by injection. Every platform
+ * actual without a composition engine degrades to [Failure.Unsupported] (spec
+ * req 8) instead of throwing or faking success.
+ */
+expect open class VideoEditorSeam() {
+    open fun compose(config: Composition): Outcome<Composition>
+    open fun export(composition: Composition): Flow<ExportProgress>
 }

@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "fwcd.kotlin",
+    "sswg.swift-lang",
+    "tamasfe.even-better-toml",
+    "redhat.vscode-yaml",
+    "unifiedjs.vscode-mdx",
+    "timonwong.shellcheck",
+    "mechatroner.rainbow-csv",
+    "davidanson.vscode-markdownlint"
+  ]
+}

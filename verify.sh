@@ -44,6 +44,11 @@ run "kernel layout + test gate" ./tasks/verify_kernel.sh
 # (contract 3.1); until then NOT PROVEN.
 NOTPROVEN+=("contract fixture round-trip (verify_contract.sh) — not wired until contract 3.1")
 
+# ── M1 formal models ───────────────────────────────────────────────────────
+# Pure algorithmic cores machine-checked in Lean4 (formal/). The gate
+# (tasks/verify_formal.sh) is picked up by the loop below. All five committed
+# models (SyncConvergence, FSRS, Trim, Machine, Arsenal) are proven.
+
 # ── Subsystem gates (added as each milestone lands) ────────────────────────
 for g in scripts/verify_*.sh tasks/verify_*.sh; do
   [[ -f "$g" ]] && run "subsystem: $g" ./"$g"

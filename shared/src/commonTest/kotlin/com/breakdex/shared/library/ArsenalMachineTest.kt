@@ -1,3 +1,5 @@
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package com.breakdex.shared.library
 
 import com.breakdex.shared.Outcome
@@ -136,15 +138,18 @@ class ArsenalMachineTest {
                 move("m3", "Windmill to flare", 3000L),
             ),
         )
+        // Count *items* (not lines): with a date sort in Glance, month headers
+        // are interleaved, so the item count is what "every move" means.
+        val items = { v: ArsenalView -> v.lines.filterIsInstance<ArsenalLine.Item>() }
         val all = projectArsenal(s, Instant.fromEpochMilliseconds(1_000_000L))
-        assertEquals(3, all.lines.size, "no query → every move")
+        assertEquals(3, items(all).size, "no query → every move")
 
         val narrowed = projectArsenal(s.copy(query = "wind"), Instant.fromEpochMilliseconds(1_000_000L))
-        assertEquals(2, narrowed.lines.size, "query narrows to matches")
-        assertTrue(narrowed.lines.filterIsInstance<ArsenalLine.Item>().all { it.row.name.contains("wind", ignoreCase = true) })
+        assertEquals(2, items(narrowed).size, "query narrows to matches")
+        assertTrue(items(narrowed).all { it.row.name.contains("wind", ignoreCase = true) })
 
         val cleared = projectArsenal(s.copy(query = ""), Instant.fromEpochMilliseconds(1_000_000L))
-        assertEquals(3, cleared.lines.size, "clearing the query restores the full list")
+        assertEquals(3, items(cleared).size, "clearing the query restores the full list")
     }
 
     // ── req 4: sort fallback chains ───────────────────────────────────────────────

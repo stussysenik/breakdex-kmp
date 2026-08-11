@@ -1,0 +1,9 @@
+{
+  "editor.bracketPairColorization.enabled": true,
+  "editor.guides.bracketPairs": true,
+  "files.associations": {
+    "*.sq": "sql",
+    "*.kts": "kotlin"
+  },
+  "shellcheck.executablePath": "shellcheck"
+}

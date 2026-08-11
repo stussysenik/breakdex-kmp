@@ -1,0 +1,9 @@
+# Lean4 formal models for breakdex pure algorithmic cores.
+# No deps beyond the stdlib; each module models one subsystem and proves
+# the invariant the Kotlin golden-vector / property tests check empirically.
+name = "formal"
+version = "0.1.0"
+defaultTargets = ["Formal"]
+
+[[lean_lib]]
+name = "Formal"

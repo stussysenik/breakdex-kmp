@@ -1,49 +1,60 @@
 {
   "wave": 1,
-  "milestone": "M1",
-  "change": "kernel",
-  "task": "4.1",
+  "milestone": "M2",
+  "change": "sync",
+  "task": "3.1",
   "gates": {
-    "toolchain_smoke": "passed — ToolchainSmokeTest 1×4 targets, red/green confirmed",
-    "deps_resolve": "passed — coroutines/serialization/datetime/Ktor/SQLDelight resolve, :shared:allTests green",
-    "failure_algebra": "passed — Failure sealed (7 cases) + Outcome<T> helpers, exhaustive-when test 5×4 targets green",
-    "primitives": "passed — AppClock expect/actual + pure-Kotlin SHA-256 (NIST vectors) + UUIDv4 + canonical JSON; 11 tests × 4 targets green",
-    "machine": "passed — Machine<S,E>: pure transition + declared Effect + StateFlow + ignored-event diagnostics; 4 tests × 4 targets green",
-    "seams": "passed — 6 expect/actual seams (FsPaths/MediaStore/ShakeSensor/ShareSheet/SecureStore/Notifier), all actuals Failure.Unsupported; 6 tests × 4 targets green"
+    "toolchain_smoke": "passed \u2014 ToolchainSmokeTest 1\u00d74 targets, red/green confirmed",
+    "deps_resolve": "passed \u2014 coroutines/serialization/datetime/Ktor/SQLDelight resolve, :shared:allTests green",
+    "failure_algebra": "passed \u2014 Failure sealed (7 cases) + Outcome<T> helpers, exhaustive-when test 5\u00d74 targets green",
+    "primitives": "passed \u2014 AppClock expect/actual + pure-Kotlin SHA-256 (NIST vectors) + UUIDv4 + canonical JSON; 11 tests \u00d7 4 targets green",
+    "machine": "passed \u2014 Machine<S,E>: pure transition + declared Effect + StateFlow + ignored-event diagnostics; 4 tests \u00d7 4 targets green",
+    "seams": "passed \u2014 6 expect/actual seams (FsPaths/MediaStore/ShakeSensor/ShareSheet/SecureStore/Notifier), all actuals Failure.Unsupported; 6 tests \u00d7 4 targets green",
+    "sync_engine": "passed \u2014 SyncEngine entity-agnostic over SyncBackend + SyncStore seams; 12 SyncEngineTest + 15 SyncCodecRoundTripTest + 6 FakeSyncBackendTest = 33 cases green on iosSimulatorArm64"
   },
-  "blocked": "kernel 2.3 — needs protocol/fixtures/sync.v1/*.json, which the contract change (1.1 + 2.1) produces. Contract change not yet implemented.",
-  "blocked_reason": "fixtures dir does not exist; depends on contract 1.1 (transcribe codec shapes) + 2.1 (record fixtures from live deployment)",
+  "blocked": "contract 2.1/2.2/3.1 + kernel 2.3 + sync 1.2 (Appwrite adapter) \u2014 need a live Appwrite backend deployment to record fixtures and byte-match request bodies. Live backend unavailable in this env. video-editor 4.1 blocked on device.",
+  "blocked_reason": "fixtures dir does not exist; depends on contract 2.1 (record fixtures from live deployment) \u2014 needs a running Appwrite backend, unavailable (no Appwrite endpoint configured; only an AI orchestrator). video-editor 4.1 (iOS AVFoundation actual) needs a real device. sync 1.2 (Appwrite adapter + convergence harness) needs the same live backend.",
   "next": [
-    "kernel 4.2 — Swift export seam: SKIE + XCFramework + Swift smoke target (AsyncSequence + exhaustive Failure switch)",
-    "kernel 2.3 — Contract fixture round-trip suite (byte-stable) — BLOCKED on contract 1.1+2.1",
-    "kernel 4.2 — Swift export seam: SKIE + XCFramework + Swift smoke target (AsyncSequence + exhaustive Failure switch)",
-    "kernel 4.2 — Swift export seam: SKIE + XCFramework + Swift smoke target (AsyncSequence + exhaustive Failure switch)",
-    "kernel 4.3 — verify_kernel.sh layout grep gate (no domain imports in shells, no Compose/system-clock in commonMain)",
-    "contract 1.1 — Transcribe ancestor codec shapes into protocol/sync.v1.md payload schemas",
-    "contract 1.2 — Document envelope, LWW, tombstone, cursor, function contracts",
-    "contract 2.1 — Record push/pull/realtime fixtures per entity type from live deployment",
-    "contract 3.1 — verify_contract.sh (schema-validate all fixtures, closed entity-type set)",
-    "video-editor 1.1 — Composition sealed type + drift-free trim math (applyRawDrag regression proof)",
-    "video-editor 2.1 — Viewport cover-scale + transform clamp + normalized crop rect",
-    "video-editor 3.1 — ExportProgress sealed machine + VideoEditorSeam + fake composer/exporter",
-    "video-editor 4.1 — iOS AVFoundation actual + honest-degradation actual (Failure.Unsupported)",
-    "video-editor 5.1 — verify_video_editor.sh (trim-math + export-machine + seam suites)"
+    "contract 2.1 \u2014 Record push/pull/realtime fixtures per entity type from live deployment (BLOCKED on live backend)",
+    "contract 2.2 \u2014 Record appConfig, invites, entitlements shapes (BLOCKED on live backend)",
+    "contract 3.1 \u2014 verify_contract.sh (BLOCKED on 2.1/2.2)",
+    "kernel 2.3 \u2014 Contract fixture round-trip suite (byte-stable) (BLOCKED on 2.1)",
+    "sync 1.2 \u2014 Appwrite adapter (Ktor) + convergence harness (BLOCKED on live backend)"
+  ],
+  "done": [
+    "video-editor 1.1 \u2014 Composition sealed type (illegal combos unrepresentable)",
+    "video-editor 1.2 \u2014 Drift-free trim math (applyRawDrag + snap once at resolution)",
+    "video-editor 2.1 \u2014 Viewport cover-scale + transform clamp + normalized crop rect",
+    "video-editor 3.1 \u2014 ExportProgress sealed machine",
+    "video-editor 3.2 \u2014 VideoEditorSeam + fake composer/exporter (additive export, button guard, double-tap)",
+    "video-editor 3.3 \u2014 Trim-clamped, throttled playback position",
+    "video-editor 4.2 \u2014 Honest-degradation actual for web/Android (Failure.Unsupported)",
+    "video-editor 5.1 \u2014 verify_video_editor.sh (trim-math + viewport + export-machine + seam + playback suites green; NOT PROVEN: 4.1 AVFoundation actual + device export)",
+    "sync 1.1 \u2014 SyncBackend port + fake in-memory backend (6 FakeSyncBackendTest cases green)",
+    "sync 2.1 \u2014 Outbound spool: crash-retry idempotency (SyncEngineTest)",
+    "sync 2.2 \u2014 Inbound LWW + dirty-guard hold/release (SyncEngineTest)",
+    "sync 2.3 \u2014 Review-append routing + derived-card inbound (SyncEngineTest)",
+    "sync 2.4 \u2014 Cursors, rollback, cold-start backfill (SyncEngineTest)",
+    "sync 2.5 \u2014 Status machine: typed failures, no unobserved success (SyncEngineTest)",
+    "sync 3.1 \u2014 verify_sync.sh (engine + codec + fake-backend suites, 33 tests green; NOT PROVEN: 1.2 Appwrite adapter + realtime)"
   ],
   "parked": {
     "REVIEW": [],
     "DECIDE": [
-      "D5 FSRS parity approach (proposed) — gate for M4",
-      "D6 Web target technology (proposed) — gate for webApp",
+      "D5 FSRS parity approach (proposed) \u2014 gate for M4",
+      "D6 Web target technology (proposed) \u2014 gate for webApp",
       "D7 KMP/Flutter co-existence permanence (proposed)",
       "D9 Notifications in-scope for v1 (proposed)"
     ],
     "SCHOLAR": [],
-    "DEVICE": []
+    "DEVICE": [
+      "video-editor 4.1 \u2014 iOS AVFoundation actual (composition + export). Real export on device writes a hash-verified asset; rotation/speed/crop render through the platform pipeline."
+    ]
   },
   "carry": {
     "skie_pins_kotlin_to_2.2.x": "SKIE 0.10.14 max shim kgp_2.2.0; toolchain pinned Kotlin 2.2.20. Watch for kgp_2.3+ shim.",
     "shells_deferred": "androidApp/webApp empty (noise); iosApp is Xcode project created by kernel 4.2."
   },
-  "notes": "Kernel 4.1 done 2026-08-10: 6 expect/actual seams (FsPaths/MediaStore/ShakeSensor/ShareSheet/SecureStore/Notifier), all actuals Failure.Unsupported, 6×4 targets green. 2.3 fixture round-trip BLOCKED on contract fixtures. Next: 4.2 Swift export seam.",
-  "updated": "2026-08-10"
+  "notes": "2026-08-11: Video-editor M3 (1.1–5.1) and sync M2 (1.1, 2.1–2.5, 3.1) both complete and gated. Sync engine was found implemented-but-unticked (a 'tick is a claim' gap) and has now been honestly logged with per-task evidence: 33 tests green on iosSimulatorArm64. Honest NOT PROVEN: video-editor 4.1 (device), sync 1.2 / contract 2.1/2.2/3.1 / kernel 2.3 (live Appwrite backend). Board is fully blocked on external resources — no unblocked implementation work remains in this env.",
+  "updated": "2026-08-11"
 }

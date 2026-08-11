@@ -22,6 +22,18 @@ import kotlin.random.Random
 
 private const val HEX = "0123456789abcdef"
 
+/**
+ * Encode raw bytes as lowercase hex.
+ *
+ * SHA-256 returns raw digest bytes; a content hash is the hex encoding of that
+ * digest. Kept here (next to [sha256]) so content-addressing stays in one place.
+ * Pure Kotlin (no String.format — JVM-only, unavailable in commonMain).
+ */
+fun ByteArray.toHex(): String = joinToString("") { b ->
+    val v = b.toInt() and 0xFF
+    "" + HEX[v ushr 4] + HEX[v and 0xF]
+}
+
 /** A random (version 4) UUID as the canonical 36-char hyphenated string. */
 fun newUuid(): String {
     val bytes = Random.nextBytes(16)

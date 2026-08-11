@@ -262,7 +262,7 @@ fun projectArsenal(state: ArsenalState, now: Instant): ArsenalView {
             .entries
             .sortedByDescending { it.key }
             .flatMap { (month, groupRows) ->
-                val header = ArsenalLine.Header(monthLabel(month, now.monthKey()))
+                val header = ArsenalLine.Header(monthLabel(month, now.toEpochMilliseconds().monthKey()))
                 val items = groupRows.map {
                     ArsenalLine.Item(it, effectiveDate(it, state.sort), resolvedDimension(it, state.sort))
                 }
