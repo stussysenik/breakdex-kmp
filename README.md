@@ -1,16 +1,27 @@
 # Breakdex KMP
 
-A pocket video database for dance moves — capture, connect, review, and track.
-Kotlin Multiplatform edition: one shared core, three thin shells (Android, iOS,
-Web), one common backend shared with the shipping Flutter app.
+A Kotlin Multiplatform core driving thin Android, iOS and web shells for one move database.
 
-- **Start here:** `DOCS/BREAKDEX.mdx` — thesis, atom model, architecture,
-  roadmap, falsifiers.
-- **Decisions:** `DOCS/DECISIONS.md` — only the user promotes to `agreed`.
-- **Specs:** `openspec/changes/` — one change per subsystem, waves M1–M6:
-  `contract` + `kernel` → `store` + `sync` → `library` + `capture` + `media` →
-  `drill` → `progress` + `graph` → `shell`.
-- **Working agreement:** `CLAUDE.md`.
+**Reviewed 2026-11-27** · 2026-08-02 → 2026-08-11 · 3 commits
 
-Nothing is implemented yet: every change awaits user approval before a student
-session builds it.
+- **What it is** — Gradle `shared` module with SQLDelight and Kotlin serialization; shells land per milestone
+- **Focus** — proving a single domain core can serve every platform without duplicating rules
+- **Learning outcome** — run the same state machine inside a SwiftUI shell and a JVM test
+- **Innovation** — empty shell modules stay absent until M6, so scaffolding never masquerades as progress
+- **Build** — 9 days, 3 commits
+
+## Screenshots / evidence
+
+![SwiftUI shell over the shared core, held at its idle state](iosApp/_breakdex_sim.png)
+
+## Run
+
+```bash
+./verify.sh
+./status.sh
+```
+
+## Details
+
+- Gates print `NOT PROVEN:` alongside passes — green means only what actually ran
+- Specs are staged in waves M1–M6 under `openspec/changes/`
